@@ -552,7 +552,6 @@ function loadLocal() {
   if (mig) { LS.set('ib-migrated', 1); LS.set(LSK('ib-prog'), S.prog); if (S.plan) LS.set(LSK('ib-plan'), S.plan); }
 }
 
-// ---------- markdown ----------
 const CO = {ahl: 'Higher level only', worked: 'Worked example', exercise: 'Practice questions', practice: 'Practice questions', guiding: 'Guiding questions', link: 'Linking', nos: 'Nature of science', atl: 'ATL', tool: 'Tools and inquiry', challenge: 'Challenge', keyterm: 'Key term', concept: 'Concept', case: 'Case study', activity: 'Activity', tok: 'TOK', atl: 'ATL skills', tip: 'Assessment tip', questions: 'Questions', box: ''};
 // maths: books flagged math (and their chats) render $...$ / $$...$$ with KaTeX + mhchem; other books keep $ as money
 let MATH = false;
@@ -589,7 +588,6 @@ function highlight(el, q) {
   if (first) setTimeout(() => first.scrollIntoView({block: 'center'}), 50);
 }
 
-// ---------- data ----------
 async function getPage(b, n) {
   const k = b + ':' + n; if (S.cache.has(k)) return S.cache.get(k);
   const p = api('page', {b, n}).catch(e => { S.cache.delete(k); throw e; }); S.cache.set(k, p); return p;
@@ -617,7 +615,6 @@ function mergeIn(r) {
   }
 }
 
-// ---------- shell ----------
 const TABN = {home: 'Home', lib: 'Library', prac: 'Practice', terms: 'Flashcards', rev: 'Review', ref: 'Reference', prog: 'Progress', plan: 'Planner', mine: 'My sections', notes: 'Notes', set: 'Settings', search: 'Search'};
 // back/forward: each screen writes a hash; same-screen changes (page flips) replace instead of push
 let NAVN = 0; // screens pushed this visit, so Back never leaves the site
@@ -652,7 +649,6 @@ function markToc() {
   if (on) { on.classList.add('on'); if (S.tab === 'lib') on.scrollIntoView({block: 'nearest'}); }
 }
 
-// ---------- library ----------
 // scroll mode: pages stack as you read; the page in view becomes the current page (progress, hash, contents highlight, Ask/Teach context)
 async function readScroll(B, n0) {
   const b = B.id, el = $('#pg'), F = await getFigs(b); let lo = n0, hi = n0 - 1, busy = false;
@@ -750,7 +746,6 @@ async function search(q) {
   document.querySelectorAll('.hits .h').forEach(h => h.onclick = () => { if (h.dataset.nt) return openNote(h.dataset.nt); S.view = 'text'; openPage(h.dataset.b, +h.dataset.n, q); });
 }
 
-// ---------- Claude chat drawer ----------
 let CH = null;
 function openChat(o) {
   MATH = !!(o.book && (bookOf(o.book) || {}).math);
@@ -817,7 +812,6 @@ async function sendChat(text) {
   me.busy = false; if (CH === me) drawChat();
 }
 
-// ---------- practice ----------
 const KIND = {mtest: 'Chapter test', mreview: 'Mixed review', mexam: 'Exam practice', mex: 'Exercise', essay: 'Paper 2 essay', p1: 'Paper 1', short: 'Short answer', activity: 'Activity', discuss: 'Discussion', mcq: 'Multiple choice', exercise: 'Exercise', challenge: 'Challenge', structured: 'Exam question'};
 const RUBRIC = {
   essay: `You are marking an IB Global Politics Paper 2 essay (15 marks) using the IB markbands: 0 = does not reach a standard; 1-3 = little understanding of the demands, little relevant knowledge, few or no examples, no or minimal argument or evaluation; 4-6 = some understanding, some relevant knowledge and examples but mostly descriptive, limited argument, few perspectives; 7-9 = mostly understands the demands, mostly accurate relevant knowledge with some appropriate examples, attempts structure and some analysis, some awareness of different perspectives, partial evaluation; 10-12 = understands the demands, accurate relevant knowledge, appropriate examples well used, clear structure, analysis with some evaluation, different perspectives considered; 13-15 = in-depth understanding, accurate and detailed knowledge, effective, varied and specific examples, a well-structured argument that is analytical and consistently evaluative, different perspectives explored and a well-supported conclusion. Judge the essay against the exact command term (to what extent, evaluate, compare and contrast, discuss, examine). If the answer is a plan or notes rather than a full essay, mark it as a plan and say what mark the essay it describes could reach.`,
@@ -940,7 +934,7 @@ function fbHtml(fb, o = {}) {
 }
 const fbMd = fb => fb.raw || `Score ${fb.score}/${fb.max}${fb.band ? ' (band ' + fb.band + ')' : ''}. ${fb.verdict}\n\nEarned marks:\n${(fb.good || []).map(x => '- ' + x).join('\n')}\n\nMissed:\n${(fb.missed || []).map(x => '- ' + x).join('\n')}\n\nTo improve:\n${(fb.fix || []).map(x => '- ' + x).join('\n')}\n\nOutline:\n${fb.plan || ''}${Array.isArray(fb.marks) && fb.marks.length ? '\n\nMarks:\n' + fb.marks.map(m => `- ${m.code || ''} ${m.ok ? 'awarded' : 'not awarded'}: ${m.why || ''}`).join('\n') : ''}${fb.wrong ? '\n\nFirst wrong line: ' + fb.wrong : ''}${fb.read ? '\n\nHow I read the handwritten working:\n' + fb.read : ''}`;
 
-// ---------- handwritten answers: ink pad (stylus / finger / mouse), photos of written work, marking from images ----------
+// handwritten answers: ink pad (stylus / finger / mouse), photos of written work, marking from images
 // Images never go into synced progress (too big): drafts and attempt images live in this browser's IndexedDB,
 // and each attempt keeps Claude's transcription of the handwriting as its text answer (so sync, history, mistakes and chat keep working).
 const IDB = (() => { let p;
@@ -979,7 +973,6 @@ async function markWork({rubric, text, imgs = [], book, pages = [], fixed}) {
 // what an attempt stores as its answer: typed text plus Claude's reading of the handwriting
 const hwAns = (typed, fb) => [typed, fb && fb.read ? '[Handwritten, as read by Claude]\n' + fb.read : ''].filter(Boolean).join('\n\n');
 
-// ----- images -----
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not open that image. Try a JPG or PNG.')); i.src = src; });
 async function hwPhoto(file) { // any image file -> JPEG data URL, long edge <= HW_PX, upright
   let img; try { img = await createImageBitmap(file, {imageOrientation: 'from-image'}); } catch (e) { const u = URL.createObjectURL(file); try { img = await loadImg(u); } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); } }
@@ -994,7 +987,7 @@ function hwView(list, i) { // full-size viewer
   if (list.length > 1) { $('#hvP').onclick = () => hwView(list, (i + list.length - 1) % list.length); $('#hvN').onclick = () => hwView(list, (i + 1) % list.length); }
 }
 
-// ----- ink: strokes in a 1000-unit-wide space so they rescale with the screen -----
+// ink: strokes in a 1000-unit-wide space so they rescale with the screen
 const INK_W = 1000, INK_SZ = [1.3, 2.1, 3.6], INK_C = ['ink', 'blue', 'red'];
 const INK_EXPORT = {ink: '#16191f', blue: '#1f4fc2', red: '#c0301a'};
 const inkCols = () => { const cs = getComputedStyle(document.documentElement), d = isDark(); return {ink: cs.getPropertyValue('--ink').trim() || (d ? '#ebe7dd' : '#1c2230'), blue: d ? '#8fb0ff' : '#1f4fc2', red: cs.getPropertyValue('--red').trim() || '#b8321b'}; };
@@ -1152,7 +1145,7 @@ function inkPad(host, st, o = {}) { // st: {strokes, h}; o: {onChange, compact, 
   return {fit, redraw, destroy, get empty() { return !st.strokes.length; }};
 }
 
-// ----- photo strip: take / upload / paste / drop, rotate, reorder, remove -----
+// photo strip: take / upload / paste / drop, rotate, reorder, remove
 function photoStrip(host, list, o = {}) { // list is mutated in place; o: {onChange, max, label}
   const max = o.max || HW_MAXPH, coarse = matchMedia('(pointer: coarse)').matches;
   const draw = () => {
@@ -1185,7 +1178,7 @@ setTimeout(async () => { const cut = Date.now() - 120 * 864e5; for (const k of a
 document.addEventListener('paste', e => { if (!HWPASTE || !HWPASTE.host.isConnected || !HWPASTE.host.offsetParent || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
   const fs = [...(e.clipboardData ? e.clipboardData.files : [])].filter(f => /^image\//.test(f.type)); if (fs.length) { e.preventDefault(); HWPASTE.add(fs); } });
 
-// ----- the answer box: Type / Write / Photo; everything you put in any tab is sent -----
+// the answer box: Type / Write / Photo; everything you put in any tab is sent
 const HWB = new Set(); // live boxes, flushed before submitting
 const hwFlushAll = () => Promise.all([...HWB].map(b => b.el.isConnected ? b.flush() : (HWB.delete(b), null)));
 const hwDefMode = math => SETG().hwMode || (math ? 'ink' : 'type');
@@ -1233,7 +1226,6 @@ function slipSummary(mk) {
   return `<div class="card slips"><b>What keeps costing you marks</b><div class="row" style="margin-top:6px">${top.map(([s, n]) => `<span class="tag r">${esc(s)} × ${n}</span>`).join('')}</div><div class="meta" style="margin-top:6px">From Claude's marking of your maths and science answers.</div></div>`;
 }
 
-// ---------- key terms (flashcards, Leitner boxes) ----------
 const BOXDAYS = [0, 1, 3, 7, 16, 35];
 function renderTerms(mode) {
   shell('terms'); setHash('#/terms'); S.term = null; S.tv = S.tv || LS.get('ib-tv', 'book');
@@ -1253,7 +1245,6 @@ function renderTerms(mode) {
   studyCards(due.sort(() => Math.random() - .5).slice(0, 20).map(t => ({key: B.id + ':' + t.k, f: t.k, b: t.d, book: B.id, src: B.subject + ' key term'})), () => renderTerms());
 }
 
-// ---------- progress ----------
 function renderProg() {
   shell('prog'); setHash('#/prog');
   const B = S.book, qs = S.qs.filter(q => q.book === B.id), tried = qs.filter(q => attOf(q.id).length), all = tried.flatMap(q => attOf(q.id));
@@ -1277,7 +1268,6 @@ function renderProg() {
   document.querySelectorAll('#main [data-id]').forEach(b => b.onclick = () => openQ(b.dataset.id)); onBookBar(renderProg);
 }
 
-// ---------- planner ----------
 const PK = {class: 'Class', homework: 'Homework', exam: 'Exam', event: 'Event', task: 'To do', study: 'Study'};
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const pd = s => new Date(s + 'T12:00:00');
@@ -1301,7 +1291,7 @@ function dayMap(from, to, noExt) { const m = {}; for (const it of S.plan || []) 
   if (!noExt) for (const [it, d] of extIn(from, to)) (m[d] = m[d] || []).push(it);
   for (const k in m) m[k].sort((a, b) => (a.time || '') < (b.time || '') ? -1 : 1); return m; }
 
-// ---------- linked calendars (Google / Outlook / school): their secret iCal link is fetched by the relay and parsed here; read-only.
+// Linked calendars (Google / Outlook / school): fetched by the relay via the secret iCal link, parsed here; read-only.
 // S.prog.cals = [{id, name, url, c, off}], synced with the account (calt = last change)
 const EXT = {}, EXTI = new Map(); let extBusy = null;
 const CALC = ['#2563eb', '#16a34a', '#db2777', '#ea580c', '#7c3aed', '#0891b2', '#ca8a04'];
@@ -1517,7 +1507,6 @@ function editItem(it, date, time) {
   if ($('#eDel')) $('#eDel').onclick = () => { if (!confirm('Delete "' + it.title + '"?')) return; S.plan = S.plan.filter(x => x !== it); savePlan(); m.remove(); drawPlan(); };
 }
 
-// ---------- home ----------
 const BOOKC = {glopo: '#7a2e2e', chem: '#1f5f5b', phys: '#3b3f86', math: '#8a5a12', tokc: '#4a5a2a', tokp: '#6b3d6b'};
 const bookC = b => BOOKC[b.id] || subjColor(b.subject);
 const spineTx = b => { const w = (b.subject || b.title).replace(/[^\w\s]/g, ' ').split(/\s+/).filter(Boolean); return /^[A-Z]{2,4}$/.test(w[0]) ? w[0] : w.filter(x => /^[A-Z]/.test(x)).map(x => x[0]).join('').slice(0, 3); };
@@ -1567,7 +1556,6 @@ function drawHome() {
   document.querySelectorAll('.agl [data-q]').forEach(el => el.onclick = () => { go('prac'); openQ(el.dataset.q); });
 }
 
-// ---------- activity, streaks, weekly report ----------
 // days[YYYY-MM-DD] = {m: active minutes, q: questions marked, c: cards reviewed, p: pages opened}
 function act(k, n = 1) { if (!S.prog) return; const D = S.prog.days = S.prog.days || {}, d = todayS(), o = D[d] = D[d] || {m: 0, q: 0, c: 0, p: 0}; o[k] = (o[k] || 0) + n; saveProg(); }
 let lastInput = Date.now(); for (const ev of ['keydown', 'pointerdown', 'scroll', 'mousemove']) addEventListener(ev, () => { lastInput = Date.now(); }, {passive: true, capture: true});
@@ -1593,14 +1581,13 @@ function weekReport() {
 }
 function weeklyReview() { const r = weekReport(); openChat({title: 'Weekly review', book: S.book.id, pages: [], intro: ''}); CH.lastNote = '-'; sendChat(`Give me my weekly review. Here are my stats:\n${r.text}\n\nKeep it short: what went well, what's slipping, and my 3 priorities for next week.`); CH.msgs[0].show = 'Weekly review'; drawChat(true); }
 
-// ---------- mistake log: questions whose latest attempt was under 70% ----------
+// mistake log: questions whose latest attempt was under 70%
 function mistakes(book) {
   return S.qs.filter(q => (!book || q.book === book)).map(q => { const a = attOf(q.id); if (!a.length) return null; const l = a[a.length - 1]; if (!l.max || l.score / l.max >= .7) return null;
     const lows = a.filter(x => x.max && x.score / x.max < .7).length, due = l.t + (lows > 1 ? 4 : 2) * 864e5;
     return {q, l, due, ready: Date.now() >= due}; }).filter(Boolean).sort((a, b) => a.due - b.due);
 }
 
-// ---------- past papers (PPP mode) ----------
 // kv 'papers': [{id, book, title, session, paper, mins, total?, bounds?: [[7, pct], [6, pct], ...], instr?, qs: [{n, text, marks, kind?, ms?, ans?, opts?}]}]
 const DEF_BOUNDS = [[7, 70], [6, 58], [5, 47], [4, 36], [3, 25], [2, 14], [1, 0]];
 // a question's shared setup (scenario, data, diagram) is a full box above it; short notes stay a grey line under it
@@ -1726,7 +1713,7 @@ async function submitPaper(P, st, K, pages, prev) { // prev: {out, map, live} wh
   saveProg();
 }
 
-// ---------- exam mode: timed mock papers built from the tagged question bank (no Claude until you submit) ----------
+// exam mode: timed mock papers built from the tagged question bank (no Claude until you submit)
 const mocks = () => LS.get(LSK('ib-mocks'), []);
 const mkOf = q => q.marks || (q.kind === 'mcq' ? 1 : q.kind === 'essay' ? 15 : 4);
 const EXAMOK = q => !front(q) && !q.pp && q.text && !['activity', 'discuss'].includes(q.kind) && mkOf(q) <= 25;
@@ -1782,7 +1769,7 @@ function breakdown(P, out) { // marks lost by topic and difficulty after a paper
     ${Object.keys(bd).filter(d => +d).length > 1 ? `<div class="row meta" style="margin-top:10px;gap:16px">${[1, 2, 3].filter(d => bd[d]).map(d => `<span>${DIFFN[d]}: <b class="num">${Math.round(bd[d].s / bd[d].m * 100)}%</b></span>`).join('')}</div>` : ''}</div>`;
 }
 
-// ---------- exam countdowns + readiness: planner exams matched to a subject; readiness = topic mastery (untested counts as 0) blended with recent mock/past-paper marks
+// Exam countdowns + readiness: topic mastery (untested counts as 0) blended with recent mock and past-paper marks.
 function examBook(it) {
   const s = ((it.subject || '') + ' ' + it.title).toLowerCase(), A = {glopo: ['glopo', 'global pol', 'politics'], tokc: ['tok', 'theory of knowledge'], math: ['math'], chem: ['chem'], phys: ['physic']};
   return S.books.find(B => (A[B.id] || [(B.subject || B.title).toLowerCase().split(/[\s:(]/)[0].slice(0, 5)]).some(w => s.includes(w)) && topicsOf(B).length);
@@ -1811,7 +1798,7 @@ function wireCountdown() {
   document.querySelectorAll('[data-cweak]').forEach(b => b.onclick = () => { const B = bookOf(b.dataset.cweak), w = weakTopics(B, 1)[0]; S.book = B; renderToc(); S.pf = {book: B.id, view: 'qs', tp: w || ''}; renderPrac(S.pf); });
 }
 
-// ---------- study blocks: fill free time before upcoming exams with revision sessions on the weakest topics (planner kind 'study', gen 'sb'; re-running replaces future ones)
+// Study blocks: revision sessions on the weakest topics before exams (planner kind 'study', gen 'sb'); re-running replaces future ones.
 function busyOn(d) { const L = []; for (const it of (dayMap(d, d)[d] || [])) if (it.time && it.gen !== 'sb') { const a = toMin(it.time); L.push([a, it.end && toMin(it.end) > a ? toMin(it.end) : a + 60]); } return L.sort((a, b) => a[0] - b[0]); }
 function planBlocks(o) {
   const ex = upcomingExams(90).filter(e => e.B && o.ex.includes(e.it.id + e.d)); if (!ex.length) return [];
@@ -1868,7 +1855,6 @@ function openStudy(it) {
   $('#stEd').onclick = () => { m.remove(); editItem(it); };
 }
 
-// ---------- highlights and notes ----------
 // prog.hls = [{id, b, n, x: highlighted text, note, t}]
 function paintHls(el, b, n) {
   const hs = (S.prog.hls || []).filter(h => h.b === b && h.n === n); if (!hs.length) return;
@@ -1910,11 +1896,9 @@ function refreshPage() { if (S.tab === 'lib' && S.reading) openPage(S.book.id, S
 function hlQuiz(list) { const B = bookOf(list[0].b); openChat({title: 'Quiz on my highlights', book: B.id, pages: [], intro: ''}); CH.lastNote = '-';
   sendChat(`Quiz me on what I highlighted, one question at a time, and wait for my answer each time:\n${list.slice(-30).map(h => `- p. ${h.bp || h.n}: "${h.x}"${h.note ? ' (my note: ' + h.note + ')' : ''}`).join('\n')}`); CH.msgs[0].show = 'Quiz me on my highlights'; drawChat(true); }
 
-// ---------- explain it back ----------
 function explainBack(B, sec, n) { openChat({title: 'Explain it back', book: B.id, pages: [], intro: ''});
   sendChat(`I want to explain ${sec ? (sec.num ? sec.num + ' ' : '') + sec.title : 'page ' + n} back to you to test my understanding (it starts on p. ${(sec && sec.bp) || n}). Don't explain it yourself. Ask me to explain the key idea in my own words, then check what I say against the textbook (read the pages), tell me exactly what I got right, what's missing or wrong, and ask a follow-up that probes the gap. One step at a time.`); }
 
-// ---------- daily plan ----------
 function dayPlan() {
   const due = S.books.reduce((n, B) => n + (B.terms || []).filter(x => { const s = S.prog.terms[B.id + ':' + x.k]; return !s || Date.now() >= s.t + BOXDAYS[s.box] * 864e5; }).length, 0);
   const mk = mistakes(), weak = S.books.map(progSummary).join(' ');
@@ -1923,7 +1907,6 @@ function dayPlan() {
   CH.msgs[CH.msgs.length - 1].show = 'Plan my day'; drawChat(true);
 }
 
-// ---------- topics & mastery ----------
 // topics = numbered contents entries at level 2 (e.g. 1.2, Structure 1.2), grouped by their level-1 unit
 const inTopic = (t, num) => !!t && (t === num || t.startsWith(num + '.'));
 function topicsOf(B) {
@@ -1966,7 +1949,6 @@ function topicSheet(B, num) {
   $('#tsT').onclick = () => { mo.remove(); openPage(B.id, T.n); setTimeout(() => $('#teach') && $('#teach').click(), 60); };
 }
 
-// ---------- charts ----------
 function trendChart() {
   const pts = Object.values(S.prog.att).flat().filter(a => a.max).sort((a, b) => a.t - b.t).slice(-60);
   if (pts.length < 2) return '<div class="card" style="padding:22px" ><span class="meta">Your mark trend appears after a few marked answers.</span></div>';
@@ -1991,7 +1973,6 @@ function heatmap() {
     const r = el.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px'; tip.style.top = (r.top - tip.offsetHeight - 8 < 0 ? r.bottom + 8 : r.top - tip.offsetHeight - 8) + 'px'; });
   document.addEventListener('scroll', () => tip.classList.add('hide'), true); })();
 
-// ---------- spaced section reviews ----------
 // reading 2+ pages of a section schedules a 3-question check after 1, 7, 30, then 90 days. prog.secs[b|n] = {p: [pages], t}, prog.rev[b|n] = {due, step, last, t, hist}
 const REV_DAYS = [1, 7, 30, 90];
 function trackSec(B, n) { const sec = secOf(B, n); if (!sec) return; const k = B.id + '|' + sec.n, SS = S.prog.secs = S.prog.secs || {}, R = S.prog.rev = S.prog.rev || {};
@@ -2025,7 +2006,7 @@ async function runReview(k) {
   }; const ans = {}; draw();
 }
 
-// ---------- flashcards: one scheduler for textbook terms and my own decks ----------
+// flashcards: one scheduler for textbook terms and my own decks
 // state lives in prog.terms[key] = {box 0-5, t: last graded, f: first seen, l: lapses}; textbook keys are "book:term", my cards are "~cardId"
 // prog.decks[id] = {id, name, book, cards: [{id, f, b, book?, tp?}], t, del?}
 const NEW_PER_DAY = 15;
@@ -2155,7 +2136,7 @@ function renderImport() {
   $('#imGo').onclick = () => { const d = {id: uid(), name: $('#imN').value.trim() || 'Imported deck', book: $('#imB').value, cards: cards.map(c => ({id: uid(), ...c}))}; saveDeck(d); S.tv = 'decks'; LS.set('ib-tv', 'decks'); renderDecks(); };
 }
 
-// ---------- sections: free-recall targets ----------
+// sections: free-recall targets
 const secEnd = (B, sec) => { const nx = B.toc.find(t => t.n > sec.n && t.lvl <= sec.lvl); return Math.min(nx ? nx.n : B.pages + 1, sec.n + 14); };
 const secPages = (B, sec) => Array.from({length: secEnd(B, sec) - sec.n}, (_, i) => sec.n + i);
 const secLabel = sec => (sec.num ? sec.num + ' ' : '') + sec.title;
@@ -2211,7 +2192,7 @@ function renderRecall(b, n) {
   };
 }
 
-// ---------- Claude makes flashcards: from a topic, my notes, or my weak spots ----------
+// Claude makes flashcards: from a topic, my notes, or my weak spots
 const CARD_SYS = `You write excellent IB flashcards for active recall and spaced repetition. Rules: one idea per card; the front is a specific prompt (a term to define, or a precise question using IB command terms like state, define, outline, explain, compare), never vague ("What about X?"); the back is a short, precise answer (one to three sentences or a short list) using the course's key terms and the textbook's wording; cover the most examinable content first; include examples or case studies and equations where they matter; no duplicates or near-duplicates; no cards that just ask for page numbers or trivia. Use LaTeX in $...$ for maths and \\ce{} for chemistry where needed.
 
 Reply with ONLY a JSON object, no code fence: {"cards": [{"f": "front", "b": "back"}]}`;
@@ -2256,7 +2237,7 @@ function renderMake(pre) {
   draw();
 }
 
-// ---------- study sessions: one runner for mixed practice, daily review and Claude's picks ----------
+// study sessions: one runner for mixed practice, daily review and Claude's picks
 // S.sess = {title, items: [{t: 'q'|'c'|'rev'|'rc', id, c?, why?}], i, res: {index: 0-1}, t}
 function startSess(title, items) { if (!items.length) return alert('Nothing to study with those settings.'); S.sess = {title, items, i: 0, res: {}, t: Date.now()}; sessGo(0); }
 const sessCur = (t, id) => { const s = S.sess, it = s && s.items[s.i]; return !!it && it.t === t && it.id === id; };
@@ -2283,7 +2264,7 @@ function sessDone() {
 document.addEventListener('click', e => { const x = e.target.closest && e.target.closest('[data-sx]'); if (!x || !S.sess) return; e.preventDefault();
   if (x.dataset.sx === 'end') sessDone(); else sessGo(S.sess.i + 1); });
 
-// ---------- interleaved practice: questions from different topics back to back ----------
+// interleaved practice: questions from different topics back to back
 const tKey = q => q.book + '|' + (q.topic || '?').split('.').slice(0, 2).join('.');
 function spread(a, key) { a = a.slice().sort(() => Math.random() - .5); for (let i = 1; i < a.length; i++) if (key(a[i]) === key(a[i - 1])) { const j = a.findIndex((x, k) => k > i && key(x) !== key(a[i - 1])); if (j > 0) [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const isShort = q => q.kind !== 'essay' && (q.marks || 0) <= 8;
@@ -2311,7 +2292,7 @@ function mixedSetup() {
     const qs = buildMixed(books, st.f, st.n, $('#mxS').checked); mo.remove(); startSess('Mixed practice', qs.map(q => ({t: 'q', id: q.id}))); };
 }
 
-// ---------- daily review queue: due cards, a few new ones, mistakes, section checks, free recalls ----------
+// daily review queue: due cards, a few new ones, mistakes, section checks, free recalls
 function reviewQueue() {
   const read = new Set(); for (const [k, o] of Object.entries(S.prog.secs || {})) { const b = k.split('|')[0]; for (const p of o.p || []) read.add(b + '|' + p); }
   const due = [], fresh = [];
@@ -2351,7 +2332,7 @@ function renderReview() {
   drawFy();
 }
 
-// ---------- For you: Claude picks the session from your strengths, weaknesses, forgetting and exams ----------
+// For you: Claude picks the session from your strengths, weaknesses, forgetting and exams
 const FY_SYS = `You are an expert IB study coach choosing exactly what one student should study next, using the evidence given: topic mastery, the mistake log and what they got wrong, free-recall gaps, flashcards they keep forgetting (lapses) or that are due, topics not practised for a while, and upcoming exams (subjects with exams soon come first). Build the session like a good tutor: mostly weak or slipping areas, a couple of items from strong areas so they stay fresh, subjects and topics interleaved rather than in blocks, and an easy win first. Prefer short questions in a quick session. Use only ids from the candidate lists. You may also write up to 5 NEW flashcards for important gaps that no listed card covers (for example from mistake feedback or recall gaps).
 
 Reply with ONLY a JSON object, no code fence: {"summary": "2-3 sentences to the student: what they're doing well, what's weak, and what this session targets and why", "strong": ["short topic names"], "weak": ["short topic names"], "items": [{"id": "Q3 or C7", "why": "reason, under 12 words"}], "new": [{"f": "front", "b": "back", "book": "book id", "why": "reason, under 12 words"}]}`;
@@ -2408,7 +2389,7 @@ async function forYou(len) {
   drawFy();
 }
 
-// ---------- reference: formula & data sheet, case-study bank ----------
+// reference: formula & data sheet, case-study bank
 const REF = {};
 async function getRef(b) { if (!REF[b]) { try { REF[b] = await api('ref', {book: b}); } catch (e) { REF[b] = {}; } if (!REF[b] || Array.isArray(REF[b])) REF[b] = {}; } return REF[b]; }
 async function goBp(b, bp) { try { const r = await api('pagebp', {b, bp}); if (r.n) return openPage(b, r.n); } catch (e) {} const B = bookOf(b); openPage(b, B.start || 1); }
@@ -2477,7 +2458,6 @@ function mapView(maps, id, n) {
     if (mode === 'map') { const qi = ov.querySelector('#mmq'); qi.oninput = () => { q = qi.value; find(); }; qi.onkeydown = e => e.stopPropagation(); paint(); if (M.own && !root.kids.length) select(root); } else imgWire();
   };
   const go = k => { n = Math.max(1, Math.min(M.pages.length, k)); z = 1; q = ''; build(); draw(); };
-  // ---- interactive map
   const vis = o => { for (let x = o.par; x; x = x.par) if (!x.open) return false; return true; };
   const paint = () => {
     const cv = ov.querySelector('.mmcv'), sc = ov.querySelector('.mmsc');
@@ -2564,7 +2544,6 @@ function mapView(maps, id, n) {
       add: () => { const nw = {t: 'New idea', c: []}; (o.src.c = o.src.c || []).push(nw); OPEN.set(o.src, true); commit(nw); edit(sel); },
       edit: () => edit(o),
       del: () => { if (o.kids.length && !confirm(`Delete “${mmPlain(o.t).slice(0, 40)}” and its ${o.kids.length} branches?`)) return; o.par.src.c = o.par.src.c.filter(x => x !== o.src); commit(o.par.src); }})[b.dataset.x]()); };
-  // ---- original image
   const imgWire = () => { const sc = ov.querySelector('.mmsc'); let drag = null;
     sc.onpointerdown = e => { drag = {x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop}; sc.setPointerCapture(e.pointerId); };
     sc.onpointermove = e => { if (drag) { sc.scrollLeft = drag.l - (e.clientX - drag.x); sc.scrollTop = drag.t - (e.clientY - drag.y); } };
@@ -2582,7 +2561,7 @@ function mapView(maps, id, n) {
   document.addEventListener('keydown', key, true); addEventListener('resize', onResize); build(); draw();
 }
 
-// ---------- my mind maps: blank or made by Claude from a chapter; edited in mapView ----------
+// my mind maps: blank or made by Claude from a chapter; edited in mapView
 const mmClean = t => ({t: String(t.t || ''), c: (t.c || []).map(mmClean)});
 const mmCount = t => 1 + (t.c || []).reduce((a, c) => a + mmCount(c), 0);
 const myMaps = b => Object.values(S.prog.maps || {}).filter(m => !m.del && (!b || m.book === b)).sort((a, b) => (b.t || 0) - (a.t || 0));
@@ -2614,7 +2593,7 @@ function aiMapBox(B, redraw) {
     } catch (err) { $('#amGo').disabled = false; $('#ame').textContent = 'Could not make the map: ' + err.message; } };
 }
 
-// ---------- sharing with friends by first name: decks, mind maps, notes/ideas, textbook bits, questions → their inbox ----------
+// sharing with friends by first name: decks, mind maps, notes/ideas, textbook bits, questions → their inbox
 const SHK = {deck: 'Flashcard deck', map: 'Mind map', note: 'Note', quote: 'From the textbook', q: 'Practice question'};
 const ago = t => { const m = (Date.now() - t) / 6e4; return m < 1 ? 'just now' : m < 60 ? Math.round(m) + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : m < 2880 ? 'yesterday' : Math.round(m / 1440) + ' days ago'; };
 function shareBox(it, to) {
@@ -2709,7 +2688,6 @@ function inboxBox(tab, thr) {
   draw(); if (!thr) pollInbox(true).then(() => { if ($('#modal .mbox.wide') && !thr) draw(); });
 }
 
-// ---------- library shelf ----------
 const shelfOrder = () => [...S.books].sort((a, b) => { const pa = S.prog.pins.indexOf(a.id), pb = S.prog.pins.indexOf(b.id); return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb) || ((S.prog.lastBy[b.id] || {}).t || 0) - ((S.prog.lastBy[a.id] || {}).t || 0); });
 function openBook(id) { const B = bookOf(id), lb = S.prog.lastBy[id]; if (!B.pages) { S.book = B; renderToc(); S.pf = {...(S.pf || {}), book: id}; return renderPrac(); } openPage(id, lb ? lb.n : (B.start || 1)); }
 function renderShelf() {
@@ -2735,7 +2713,6 @@ function renderShelf() {
   document.querySelectorAll('[data-m]').forEach(el => el.onclick = e => { const m = marks[+el.dataset.m]; if (e.target.closest('[data-rm]')) { S.prog.marks.splice(S.prog.marks.indexOf(m), 1); saveProg(true); renderShelf(); return; } openPage(m.b, m.n); });
 }
 
-// ---------- IB-style practice questions written for this site (static files in qbank/) ----------
 // each file is a list of questions tagged with an IB syllabus code + title; they are matched to the book's own contents here
 const tNorm = x => String(x || '').replace(/^Structure\s*/i, 'S').replace(/^Reactivity\s*/i, 'R').replace(/^(?:SL|AHL|Topic)\s*/i, '').replace(/[\s:]/g, '').toUpperCase();
 const tWords = x => new Set(String(x || '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w.length > 3 && !/^(?:with|from|that|this|their|and|the|into|about)$/.test(w)));
@@ -2752,7 +2729,6 @@ async function loadGen() {
   } catch (e) {}
 }
 
-// ---------- settings (this device) ----------
 const SET_D = {acc: 'blue', zoom: 100, uiFont: '', readFont: '', lh: '', sp: '', rw: '', tint: '', bold: false, hc: false, rm: false, ruler: false,
   tts: true, ttsRate: 1, ttsVoice: '', hwMode: '', hwPen: '', hwBg: 'grid', noteAuto: true, cfs: 14.5, enter: true, cLen: '', cLvl: '', cStyle: '', cQs: true, cLang: '', cAbout: ''};
 const SETG = () => ({...SET_D, ...(LS.get('ib-set', {}) || {})});
@@ -2872,7 +2848,6 @@ function renderSettings() {
   $('#setRs').onclick = () => { if (!confirm('Reset all settings on this device?')) return; LS.set('ib-set', {}); S.rfs = 18; LS.set('ib-rfs', 18); setTheme('auto'); applySettings(); renderSettings(); };
 }
 
-// ---------- account, theme ----------
 function meMenu() { if (!USER) return signInBox();
   const th = LS.get('ib-theme', 'auto');
   const m = openModal(`<div class="row" style="gap:12px;margin-bottom:16px"><span class="av" style="width:40px;height:40px;font-size:17px">${esc(USER.name[0].toUpperCase())}</span><div><b style="font-size:17px">${esc(USER.name)}</b><div class="meta">Planner, marks, bookmarks and pins sync to this name</div></div></div>
@@ -2913,9 +2888,8 @@ function signInBox() {
 $('#me').onclick = $('#meH').onclick = meMenu; $('#inbx').onclick = inboxBox; $('#moreB').onclick = moreSheet;
 if (matchMedia('(pointer: coarse)').matches) $('#q').placeholder = 'Search';
 
-// ---------- routing ----------
 
-// ---------- My sections: Claude builds a custom section (oral prep, EE, IA...) saved to the student's account ----------
+// My sections: Claude builds a custom section (oral prep, EE, IA...) saved to the student's account
 const SPACE_SYS = `You build a custom section of an IB study app for one IB Diploma student, from their request (e.g. preparing for an individual oral, planning an Extended Essay, a TOK exhibition, an IA, university applications, a revision plan). Make it genuinely useful and specific to the IB: use the real current IB requirements, assessment criteria, timings and word counts for that component where relevant (say so if they vary by school or subject), and practical, concrete steps rather than generic advice. If the request is vague, make sensible assumptions and state them briefly in the summary.
 Reply with ONLY a JSON object, no prose before or after:
 {"title": "short title (max 6 words)", "summary": "1-2 sentences: what this section is for",
@@ -2990,7 +2964,6 @@ function spChat(x) {
   const ctx = `[I'm working in my own section of the study app called "${x.title}" (${x.about || x.summary}). Its current content:\n` + x.blocks.map(b => `## ${b.title}\n` + (b.type === 'check' ? b.items.map(i => (i.done ? '[x] ' : '[ ] ') + i.x).join('\n') : b.type === 'notes' ? 'My notes: ' + (b.body || '(empty)') : b.md)).join('\n\n').slice(0, 12000) + ']\n\n';
   openChat({title: 'Claude · ' + x.title, book: spBook(), pages: [], intro: ctx});
 }
-// ---------- Notes: a notebook you write in with a stylus, type in or photograph; Claude files, transcribes, tidies and quizzes ----------
 // Each note's details (title, subject, topic, tags, summary, typed text, Claude's transcript and tidy copy) live in synced progress (S.prog.notes).
 // Ink and photos live in IndexedDB on this device and are backed up to the account through the relay's note store (noteput / noteget / notedel).
 const NOTE_SYS = `You organise a student's study notes. You get one note: typed text and/or images of handwritten pages (written with a stylus on a tablet, or photos of paper). Read everything carefully, including maths, chemistry, diagrams and arrows.
@@ -3163,7 +3136,6 @@ function route() {
 }
 addEventListener('popstate', () => { NAVN = Math.max(0, NAVN - 1); if (S.books.length) { $('#modal') && $('#modal').remove(); route(); } });
 
-// ---------- boot ----------
 async function boot() {
   $('#login').classList.add('hide'); $('#app').classList.remove('hide');
   $('#main').innerHTML = '<p><span class="spin"></span> Loading…</p>';
